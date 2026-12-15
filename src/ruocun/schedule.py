@@ -121,8 +121,8 @@ async def scheduleAdd(cron: str, prompt: str, cwd: str, ruocunBin: str, write: C
     lines = await _read(runner, environ, signal)
     lines.append(buildCronLine(cron, prompt, cwd, ruocunBin, launcherArgs=launcherArgs))
     await _write(lines, runner, environ, signal)
-    write(f'✓ 已添加定时任务:[{cron.strip()}] 在 {cwd} 跑 ruocun "{prompt}"\n'
-          '  输出 → ~/.ruocun/schedule.log;查看 /用 ruocun schedule list,删 ruocun schedule remove <n>\n')
+    write(f'✓ 已添加定时任务:[{cron.strip()}] 在 {cwd} 跑 kcode "{prompt}"\n'
+          '  输出 → ~/.ruocun/schedule.log;查看任务请用 kcode schedule list，删除任务请用 kcode schedule remove <n>\n')
     return True
 
 
@@ -133,9 +133,9 @@ async def scheduleList(write: Callable[[str], None], *, platform: str | None = N
         return False
     own = [line for line in await _read(runner, environ, signal) if MARK in line]
     if not own:
-        write("(暂无 ruocun 定时任务)\n")
+        write("(暂无 KCode 定时任务)\n")
     else:
-        write("ruocun 定时任务:\n" + "\n".join(f"  {i + 1}. {line.replace(MARK, '', 1).strip()}" for i, line in enumerate(own)) + "\n")
+        write("KCode 定时任务:\n" + "\n".join(f"  {i + 1}. {line.replace(MARK, '', 1).strip()}" for i, line in enumerate(own)) + "\n")
     return True
 
 
@@ -147,7 +147,7 @@ async def scheduleRemove(n: int, write: Callable[[str], None], *, platform: str 
     lines = await _read(runner, environ, signal)
     indexes = [i for i, line in enumerate(lines) if MARK in line]
     if n < 1 or n > len(indexes):
-        write(f"序号越界(共 {len(indexes)} 条)。先 ruocun schedule list 看序号。\n")
+        write(f"序号越界(共 {len(indexes)} 条)。先 kcode schedule list 看序号。\n")
         return False
     await _write([line for i, line in enumerate(lines) if i != indexes[n - 1]], runner, environ, signal)
     write(f"✓ 已删除第 {n} 条定时任务。\n")

@@ -84,7 +84,7 @@ def _init(_args: str, lang: Lang) -> str:
 Gather the project purpose, stack, entry points, and directory layout from the README and build manifests. Check existing AGENTS.md or CLAUDE.md for applicable coding, naming, and testing conventions. Confirm how to build, run, test, and lint.
 
 Use Write to create a concise RUOCUN.md with the verified conventions, commands, and repository-specific pitfalls. Tell the user where to edit the guidance."""
-    return """为后续若存会话整理仓库指引。
+    return """为后续 KCode 会话整理仓库指引。
 
 从 README、构建清单和程序入口确认项目用途、技术栈与主要目录。核对 AGENTS.md 或 CLAUDE.md 中适用的编码、命名和测试约定，并查实构建、启动、测试和 lint 命令。
 
@@ -97,7 +97,7 @@ def _batch(args: str, lang: Lang) -> str:
     if lang == "en":
         return f"""Inspect this request and assign each file to a single owner. Group coupled work, with at most six independent assignments.
 
-If the assignments are independent, send one Agent call with tasks:[...] and isolate:true so each implementation has its own Git worktree and branch. Give each agent enough background to start without this conversation. Include the goal, owned files, deliverable, constraints, and RuoCun tools to use. If the work shares files or depends on unfinished changes, handle the coupled work in the main thread and explain the dependency.
+If the assignments are independent, send one Agent call with tasks:[...] and isolate:true so each implementation has its own Git worktree and branch. Give each agent enough background to start without this conversation. Include the goal, owned files, deliverable, constraints, and KCode tools to use. If the work shares files or depends on unfinished changes, handle the coupled work in the main thread and explain the dependency.
 
 Report the branch changes, review and merge steps, and any conflicts or unfinished work.
 
@@ -105,7 +105,7 @@ Requested change
 {args}"""
     return f"""先调查变更范围，为每个文件指定唯一负责人。相互依赖的部分放在一起，最多分成六个独立子任务。
 
-能独立完成的子任务用一次 Agent 调用提交 tasks:[...] 和 isolate:true，让每项实现使用独立 Git worktree 和分支。每份任务说明应包含背景、目标、文件范围、交付物、限制和会用到的若存工具。共用文件或彼此等待的工作由主会话推进，并说明依赖。
+能独立完成的子任务用一次 Agent 调用提交 tasks:[...] 和 isolate:true，让每项实现使用独立 Git worktree 和分支。每份任务说明应包含背景、目标、文件范围、交付物、限制和会用到的 KCode 工具。共用文件或彼此等待的工作由主会话推进，并说明依赖。
 
 汇总各分支的变化、复核和合并方式，以及冲突或遗漏。
 
@@ -117,14 +117,14 @@ def _skillify(args: str, lang: Lang) -> str:
     if lang == "en":
         return f"""Extract a procedure that would help in a future session. Leave one-time details out. Record repository conventions in RUOCUN.md.
 
-Write .ruocun/skills/<kebab-name>/SKILL.md. Choose an action-oriented name and put name and description in the front matter. Use up to 60 characters for the trigger description. Put the procedure in the body and aim to stay under 500 characters. Use RuoCun tool names such as Read, Edit, Bash, Grep, Glob and Agent. For a procedure that tends to be skipped under pressure, include signs of drift and the action to take.
+Write .ruocun/skills/<kebab-name>/SKILL.md. Choose an action-oriented name and put name and description in the front matter. Use up to 60 characters for the trigger description. Put the procedure in the body and aim to stay under 500 characters. Use KCode tool names such as Read, Edit, Bash, Grep, Glob and Agent. For a procedure that tends to be skipped under pressure, include signs of drift and the action to take.
 
 Ask whether the user wants to spend resources on subagent checks. With their agreement, use Agent to check correct discovery, false triggers, and whether instructions hold up under pressure. Report the skill as untested if the checks are skipped.
 
 {f"Suggested skill name: {args}" if args else "Choose a name for the procedure."}"""
     return f"""从本次工作中挑出下次还会用的操作方法。仓库约定记入 RUOCUN.md，一次性信息省略。
 
-写入 .ruocun/skills/<kebab-name>/SKILL.md。用动词短横线命名，frontmatter 里填写 name 和 description。描述用不超过 60 字说明触发场景，操作步骤放入正文，尽量控制在 500 字内。使用 Read、Edit、Bash、Grep、Glob、Agent 等若存工具名。容易在压力下省略的步骤，要写清触发信号和应做的动作。
+写入 .ruocun/skills/<kebab-name>/SKILL.md。用动词短横线命名，frontmatter 里填写 name 和 description。描述用不超过 60 字说明触发场景，操作步骤放入正文，尽量控制在 500 字内。使用 Read、Edit、Bash、Grep、Glob、Agent 等 KCode 工具名。容易在压力下省略的步骤，要写清触发信号和应做的动作。
 
 子代理测试会耗用资源，先确认用户是否要跑。获同意后用 Agent 检查正确触发、误触发及压力下的遵循情况。未运行就标记未测。
 

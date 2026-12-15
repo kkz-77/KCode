@@ -9,7 +9,7 @@ from .types import Tool, ToolContext
 
 cronCreateTool_DESCRIPTION = (
     "创建定时任务。用本地时区的五字段 cron 表达式和要运行的 prompt 注册系统任务，机器运行时触发。"
-    "任务使用无界面的若存进程，日志写入 ~/.ruocun/schedule.log。"
+    "任务使用无界面的 KCode 进程，日志写入 ~/.ruocun/schedule.log。"
     "recurring=false 为一次性标记，完成后仍需删除。durable=false 与 Windows 均不支持。"
 )
 cronCreateTool_DESCRIPTIONEN = (
@@ -38,12 +38,12 @@ def createCronTools(service: ScheduleService | None = None) -> tuple[Tool, Tool,
             return "需要 cron(5 字段)和 prompt。"
         if args.get("durable") is False:
             return "session-only 定时任务(durable=false)暂不支持，本工具不创建会话内调度。"
-        prompt = (f"[一次性任务] {args['prompt']}\n(完成后请运行 ruocun schedule remove 删除此定时任务)"
+        prompt = (f"[一次性任务] {args['prompt']}\n(完成后请运行 kcode schedule remove 删除此定时任务)"
                   if args.get("recurring") is False else args["prompt"])
         output: list[str] = []
         added = await current.add(args["cron"], prompt, ctx.workspaceRoot, output.append, ctx.signal)
         if added and args.get("recurring") is False:
-            output.append("注意:一次性任务执行后需手动删除(用 CronDelete 或 ruocun schedule remove)。\n")
+            output.append("注意:一次性任务执行后需手动删除(用 CronDelete 或 kcode schedule remove)。\n")
         return "".join(output).strip() or "(完成)"
 
     async def delete(args: dict[str, Any], ctx: ToolContext) -> str:

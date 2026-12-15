@@ -52,7 +52,7 @@ def test_app_source_reasoning_tools_diff_todo_expand() -> None:
     app.assistantDone({"role": "assistant", "content": "好了"})
     assert app.live_text(80, 24) == ""
     out = "".join(writes)
-    assert "先看下结构" not in out and "若存 · 回复\n好了" in out
+    assert "先看下结构" not in out and "KCode · 回复\n好了" in out
     def call(name, args):
         return {"id": "c1", "function": {"name": name, "arguments": json.dumps(args)}}
     def message(content):

@@ -53,7 +53,7 @@ from ..tui.brand import DISPLAY_NAME
 from ..tui.capabilities import Capabilities, detectCapabilities
 from ..tui.image_paste import getClipboardImages, imageFromPath, pastedImagePath
 from ..tui.input_text import PasteStore, next_grapheme, previous_grapheme
-from ..tui.mascot import WelcomeMotion, createWelcomeMotion
+from ..tui.mascot import WelcomeMotion
 from ..tui.notifier import cleanNotificationText
 from ..tui.onboarding.select import SelectItem
 from ..tui.tab_attention import TabAttention, TabAttentionKind, createTabAttention
@@ -66,7 +66,7 @@ if TYPE_CHECKING:
     from .tasks import BgTask
 
 _OUTPUT_STYLE = Style([])
-_RenderFormat = bool | Literal["control", "notification"]
+_RenderFormat = bool | Literal["control", "notification", "welcome"]
 _RenderEntry = tuple[str, _RenderFormat, asyncio.Future[None] | None, Callable[[], bool] | None, TranscriptItem | None]
 
 
@@ -183,7 +183,6 @@ class InputBroker:
         self._motion: WelcomeMotion | None = None
         self._motion_state: dict[str, object] | None = None
         self._welcome_info: dict[str, str] | None = None
-        self._welcome_skip_footer = False
         self._welcome_epoch = 0
         self._welcome_untracked = False
         self._welcome_still_presented = False
@@ -589,54 +588,36 @@ class InputBroker:
             self._motion_state = state
             self._motion.update(state)
 
-    async def _wait_render_flush(self) -> None:
-        if self._render_task is not None:
-            await self._render_task
-        await asyncio.sleep(0)
+    def _welcome_tier(self) -> str:
+        tier = self._view.caps.tier
+        # Windows Terminal supports RGB even when the output driver defaults to 16 colors.
+        env = self._background_env
+        if tier == "ansi16" and not env.get("FORCE_COLOR") and (
+            env.get("WT_SESSION") or self._output.get_default_color_depth() == ColorDepth.TRUE_COLOR
+        ):
+            return "truecolor"
+        return tier
+
+    def _print_welcome(self, text: str) -> None:
+        depth = {"truecolor": ColorDepth.TRUE_COLOR, "ansi256": ColorDepth.DEPTH_8_BIT}.get(self._welcome_tier())
+        print_formatted_text(self._output, ANSI(text), _OUTPUT_STYLE, color_depth=depth)
 
     def _welcome_text(self, size: Size | None = None) -> str:
         if self._welcome_info is None:
             return ""
         if size is None:
             size = self._output.get_size()
-        tier = self._view.caps.tier
-        explicit_color = self._background_env.get("FORCE_COLOR") or self._background_env.get("COLORTERM")
-        if (tier == "ansi16" and not explicit_color and self._background_env.get("WT_SESSION")
-                and self._output.get_default_color_depth() == ColorDepth.TRUE_COLOR):
-            tier = "truecolor"
-        graphics = not isinstance(self._output, PlainTextOutput) and self._background_env.get("TERM") != "dumb"
+        tier = self._welcome_tier()
         caps = Capabilities(tier, self._view.caps.isTTY, size.columns)
-        return Welcome(self._welcome_info, caps, self.background, skipFooter=self._welcome_skip_footer,
-                       mascot=self._motion.layout if self._motion is not None else None,
-                       terminalRows=size.rows if graphics else None) + "\n"
+        return Welcome(self._welcome_info, caps, self.background, terminalRows=size.rows) + "\n"
 
-    async def show_welcome(self, info: Mapping[str, str], *, skip_footer: bool = False) -> None:
+    async def show_welcome(self, info: Mapping[str, str]) -> None:
         if self._closed or self._closing:
             return
-        if self._task is None or self._reports is None:
-            raise RuntimeError("请先启动输入owner。")
-        if self._motion is not None:
-            await self._motion.dispose()
         self._welcome_info = dict(info)
-        self._welcome_skip_footer = skip_footer
-        self._welcome_still_presented = False
-        self._queries = TerminalQueries(self._reports, self._write_control,
-                                        isTTY=(not isinstance(self._output, PlainTextOutput)
-                                               and self._background_env.get("TERM") != "dumb" and self._view.caps.tier != "none"),
-                                        cursor_offset=self._dynamic_rows)
-        cell = await self._queries.probe() if self.background == "dark" else None
-        self._motion = createWelcomeMotion(reports=self._queries, write=self._write_control,
-                                           dimensions=lambda: (self._output.get_size().columns, self._output.get_size().rows),
-                                           waitUntilRenderFlush=self._wait_render_flush, cell=cell)
-        self._motion_state = None
         future: asyncio.Future[None] = asyncio.get_running_loop().create_future()
-        self._enqueue_output(self._welcome_text(), True, future)
+        self._enqueue_output(self._welcome_text(), "welcome", future)
         await future
-        self._update_motion()
-        self.app.invalidate()
-        # 调用方可能在返回后立即追加启动文字。
-        # 先画出首个原生画面，避免新增文字覆盖欢迎区的锚点。
-        await self._motion.advance()
 
     def configure_images(self, *, clipboard: Callable[[], ClipboardPayload] | None = None) -> None:
         self._clipboard_port = clipboard
@@ -758,7 +739,7 @@ class InputBroker:
                 self._output.write_raw("\x1b[0m\x1b[2J\x1b[3J\x1b[H")
                 welcome = self._welcome_text(size)
                 if welcome:
-                    print_formatted_text(self._output, ANSI(welcome), _OUTPUT_STYLE)
+                    self._print_welcome(welcome)
                     if self.background == "dark" and self._motion is not None:
                         frame = self._motion.still_at_viewport_top(size.columns, size.rows)
                         if frame is not None:
@@ -816,6 +797,8 @@ class InputBroker:
                         if formatted == "control":
                             self._output.write_raw(text)
                             self._output.flush()
+                        elif formatted == "welcome":
+                            self._print_welcome(text)
                         elif formatted is True:
                             # 当前写入由 run_in_terminal 接管，须在这次操作返回之前完成绘制。
                             print_formatted_text(self._output, ANSI(text), _OUTPUT_STYLE)

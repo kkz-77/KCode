@@ -136,9 +136,10 @@ def _exercise_turn_locks(tmp_path, patch, sandbox_option):
                         await asyncio.sleep(.01)
 
             try:
-                await until(lambda: "RuoCun ·" in "".join(output.parts))
+                await until(lambda: "/help" in "".join(output.parts) and "KCode" in "".join(output.parts))
                 pipe.send_text("/doctor\r")
                 await until(lambda: f"受管 Shell 系统沙箱：{sandbox_status}" in "".join(output.parts))
+                assert "KCode /doctor" in "".join(output.parts)
                 assert not locks  # Idle REPL must not acquire a session-long lock.
                 for index in range(3):
                     if index == 1:

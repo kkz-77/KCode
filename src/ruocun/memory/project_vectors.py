@@ -22,7 +22,7 @@ from .secrets import findSecrets
 
 _GUIDE = ("可手动从 intfloat/multilingual-e5-small 的 onnx 目录准备 model.onnx 和 tokenizer.json，"
           "两文件约 487 MB，另需安装 ruocun[semantic]。将本机目录交给 vectors local；"
-          "也支持已下载的标准文本格式 .vec 词向量。若存不会自动下载。")
+          "也支持已下载的标准文本格式 .vec 词向量。KCode 不会自动下载。")
 _CONFIG = """CREATE TABLE IF NOT EXISTS pm_vector_config (
 owner TEXT PRIMARY KEY, mode TEXT, model TEXT, endpoint TEXT, key_env TEXT, generation TEXT)"""
 _INDEX = """CREATE TABLE IF NOT EXISTS pm_vector_index (

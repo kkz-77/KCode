@@ -132,7 +132,7 @@ async def initObs(on: bool, *, environ: Mapping[str, str] | None = None,
             if not any(isinstance(f, _SafeSdkLog) for f in logger.filters):
                 logger.addFilter(_SafeSdkLog())
         key = env.get("LMNR_PROJECT_API_KEY")
-        provider = sdk.TracerProvider(resource=resource.Resource({"service.name": "ruocun"}),
+        provider = sdk.TracerProvider(resource=resource.Resource({"service.name": "KCode"}),
                                       sampler=sampling.ALWAYS_ON)
         session = requests.Session()
         session.trust_env = False

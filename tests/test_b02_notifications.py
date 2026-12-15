@@ -111,15 +111,15 @@ def test_source_focus_and_user_input_clear_title_same_owner_and_failure_is_secon
             try:
                 broker.mark_attention("completed")
                 await broker.drain_render()
-                assert "\x1b]0;🟢 若存 Code\x1b\\" in out.raw
+                assert "\x1b]0;🟢 KCode\x1b\\" in out.raw
                 pipe.send_text("\x1b[I")
-                await until(lambda: out.raw[-1] == "\x1b]0;若存 Code\x1b\\")
+                await until(lambda: out.raw[-1] == "\x1b]0;KCode\x1b\\")
                 broker.mark_attention()
                 await broker.drain_render()
                 pipe.send_text("保留草稿🙂")
                 await until(lambda: broker.buffer.text == "保留草稿🙂")
                 await broker.drain_render()
-                assert out.raw[-1] == "\x1b]0;若存 Code\x1b\\"
+                assert out.raw[-1] == "\x1b]0;KCode\x1b\\"
                 out.fail = True
                 broker.mark_attention()
                 broker.post_notification("synthetic notification\x1b[2J")

@@ -18,7 +18,7 @@ _SCHEMA = objectSchema({
     "action": {"type": "string", "enum": ["add", "list", "remove"], "description": "add 添加 / list 列出 / remove 删除"},
     "cron": {"type": "string", "description": "add:5 字段 cron,如 '0 9 * * *'(每天 9 点)"},
     "prompt": {"type": "string", "description": "add:到点要跑的 prompt"},
-    "index": {"type": "integer", "minimum": 1, "description": "remove:ruocun schedule list 里的序号"},
+    "index": {"type": "integer", "minimum": 1, "description": "remove:kcode schedule list 里的序号"},
 }, ["action"])
 
 

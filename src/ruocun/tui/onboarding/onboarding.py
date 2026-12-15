@@ -15,8 +15,6 @@ from .steps.trust_step import trust_prompt
 
 
 class OnboardingUI(Protocol):
-    async def show_welcome(self, info: Mapping[str, str], *, skip_footer: bool = False) -> None: ...
-
     async def select(self, title: str, items: Sequence[SelectItem], *, initial_index: int = 0,
                      wrap: bool = False) -> str | None: ...
 
@@ -36,12 +34,11 @@ class OnboardingResult(TypedDict):
     trusted: bool
 
 
-async def Onboarding(ui: OnboardingUI, *, welcome: Mapping[str, str], detectedLang: str,
+async def Onboarding(ui: OnboardingUI, *, detectedLang: str,
                      validate: Callable[[Mapping[str, Any]], Awaitable[Mapping[str, Any]]],
                      persist: Callable[[Provider, dict[str, str], str], Awaitable[ResolvedCredential]],
                      writeLang: Callable[[str], Awaitable[None]], trustCurrent: Callable[[], Awaitable[None]],
                      workspaceRoot: str) -> OnboardingResult | None:
-    await ui.show_welcome(welcome, skip_footer=True)
     lang = await ui.select(language_prompt(), LANGUAGES, initial_index=int(detectedLang == "en"), wrap=True)
     if lang is None or lang not in {"zh", "en"}:
         return None

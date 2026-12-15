@@ -26,7 +26,7 @@ def _chat_demo(arguments: list[str]) -> int:
     index = arguments.index("--chat-demo")
     tail = arguments[index + 1:]
     if not tail:
-        _error("RuoCun：--chat-demo 需要合成配置目录。")
+        _error("KCode：--chat-demo 需要合成配置目录。")
         return 71
     config_dir = Path(tail[0])
     rest = tail[1:]
@@ -44,7 +44,7 @@ def _chat_demo(arguments: list[str]) -> int:
     try:
         report = run_chat_demo(config_dir, prompt, model_override=model_override)
     except (ChatConfigError, OSError, ValueError, UnicodeError) as exc:
-        _error(f"RuoCun：一次性对话失败（{type(exc).__name__}）：{exc}")
+        _error(f"KCode：一次性对话失败（{type(exc).__name__}）：{exc}")
         return 71
     print(json.dumps(report, ensure_ascii=False))
     return 0
@@ -54,7 +54,7 @@ def _responses_demo(arguments: list[str]) -> int:
     index = arguments.index("--responses-demo")
     tail = arguments[index + 1:]
     if not tail:
-        _error("RuoCun：--responses-demo 需要合成配置目录。")
+        _error("KCode：--responses-demo 需要合成配置目录。")
         return 71
     config_dir = Path(tail[0])
     rest = tail[1:]
@@ -72,7 +72,7 @@ def _responses_demo(arguments: list[str]) -> int:
     try:
         report = run_responses_demo(config_dir, prompt, model_override=model_override)
     except (ResponsesDemoError, OSError, ValueError, UnicodeError, RuntimeError) as exc:
-        _error(f"RuoCun：Responses 演示失败（{type(exc).__name__}）：{exc}")
+        _error(f"KCode：Responses 演示失败（{type(exc).__name__}）：{exc}")
         return 71
     print(json.dumps(report, ensure_ascii=False))
     return 0
@@ -91,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         return runner_main(Path(arguments[1]))
     if "--version" in options or "-v" in options:
-        print(f"RuoCun v{__version__}")
+        print(f"KCode v{__version__}")
         return 0
     if arguments and arguments[0] == "Schedule":
         from .schedule import ScheduleService
@@ -108,7 +108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             elif action == "remove" and len(arguments) > 2:
                 ok = asyncio.run(service.remove(int(arguments[2]), write))
             else:
-                _error('用法: ruocun Schedule add "<cron>" "<prompt>" | list | remove <n>')
+                _error('用法: kcode Schedule add "<cron>" "<prompt>" | list | remove <n>')
                 return 1
             return 0 if ok else 1
         except Exception as exc:
@@ -119,7 +119,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         source = next((item for item in arguments[2:] if not item.startswith("--")), None)
         if source is None:
-            _error("用法: ruocun Skill add <git-url|本地路径> [--user|--project]")
+            _error("用法: kcode Skill add <git-url|本地路径> [--user|--project]")
             return 1
         try:
             installed = asyncio.run(installSkills(source, "project" if "--project" in arguments[2:] else "user",
@@ -135,7 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 encoding="utf-8"
             )
         except (OSError, UnicodeError) as exc:
-            _error(f"RuoCun：无法读取帮助资源（{type(exc).__name__}）。")
+            _error(f"KCode：无法读取帮助资源（{type(exc).__name__}）。")
             return 70
         print(help_text, end="")
         return 0

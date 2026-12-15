@@ -360,7 +360,7 @@ def _identity(pid: int) -> ProcessIdentity | None:
 
 def _endpoint(name: str) -> None:
     if not re.fullmatch(r"\\\\\.\\pipe\\ruocun-[a-zA-Z0-9-]{16,120}", name):
-        raise ValueError("仅支持本机随机RuoCun具名管道")
+        raise ValueError("仅支持本机随机 KCode 具名管道")
 
 
 def _mac(capability: bytes, challenge: bytes, value: dict[str, Any]) -> str:

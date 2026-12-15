@@ -114,7 +114,7 @@ def shouldConsolidate(lastMs: int, liveCount: int, now: int, cfg: ConsolCfg) -> 
 def buildConsolidatePrompt(scope: Scope, mems: Sequence[Memory]) -> str:
     lines = "\n".join(f"- name={m.name} | type={m.type}{' | source=' + m.source if m.source else ''} | "
                       f"{m.title or ''}: {m.text}" for m in mems)
-    return f"""为若存的 {scope} 记忆提出合并计划。当前策略为：{_FORCE_LINES[consolidationCfg(scope).force]}
+    return f"""为 KCode 的 {scope} 记忆提出合并计划。当前策略为：{_FORCE_LINES[consolidationCfg(scope).force]}
 
 从以下已生效条目找出表达同一事实的记录：
 {lines}

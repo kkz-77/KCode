@@ -104,7 +104,7 @@ def acquireWakeLock(*, environ: Mapping[str, str] | None = None, platform: str |
     if current == "darwin":
         argv = ("caffeinate", "-i")
     elif current == "linux":
-        argv = ("systemd-inhibit", "--what=idle:sleep", "--why=ruocun 长任务", "--mode=block", "sleep", "infinity")
+        argv = ("systemd-inhibit", "--what=idle:sleep", "--why=KCode 长任务", "--mode=block", "sleep", "infinity")
     else:
         return WakeLock("unsupported", platform=current)
     try:

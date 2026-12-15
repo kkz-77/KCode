@@ -42,7 +42,7 @@ def test_installed_version_does_not_start_an_agent(tmp_path, arguments):
     """Frozen index.ts:216-220; RuoCun release version, ENT-01."""
     result = cli(tmp_path, *arguments)
     assert result.returncode == 0, result.stderr
-    assert result.stdout == f"RuoCun v{__version__}\n"
+    assert result.stdout == f"KCode v{__version__}\n"
     assert result.stderr == ""
 
 
@@ -50,7 +50,7 @@ def test_help_reads_the_installed_chinese_resource_without_an_agent(tmp_path):
     """Spec ENT-01/R-15 explicitly requires an actual installed help resource."""
     result = cli(tmp_path, "--help")
     assert result.returncode == 0, result.stderr
-    assert "用法：ruocun [选项] [提示词]" in result.stdout
+    assert "用法：kcode [选项] [提示词]" in result.stdout
     assert "--version, -v" in result.stdout
     assert "TodoWrite、Skill" in result.stdout  # ADR-0012：普通入口已增加静态Skill
     assert "默认 80% 压力线" in result.stdout

@@ -68,7 +68,7 @@ def test_source_real_stdio_schema_environment_isolation_and_no_unknown_replay(tm
         assert rows[0]["cwd"] == str(tmp_path) and rows[0]["sentinel"] == "inherited"
         assert rows[0]["configured"] == "configured" and rows[0]["arguments"] == ["原文 参数"]
         initialize = next(row["in"] for row in rows if row.get("in", {}).get("method") == "initialize")
-        assert initialize["params"]["clientInfo"]["name"] == "ruocun"
+        assert initialize["params"]["clientInfo"]["name"] == "KCode"
         assert "elicitation" in initialize["params"]["capabilities"]
         assert len([row for row in rows if row.get("in", {}).get("method") == "tools/call"]) == 3
 

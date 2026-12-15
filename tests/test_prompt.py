@@ -29,7 +29,7 @@ def _prompt(**kw):
 
 def test_zh_identity_line_and_tool_summaries():
     p = _prompt()
-    assert "交互式智能助手" in p
+    assert "KCode，一个交互式智能助手" in p
     assert "- Read:读文件" in p
     assert "- Write:写文件" in p
 
@@ -118,7 +118,7 @@ def test_interactive_true_has_no_headless_todowrite_requirement():
 
 def test_en_identity_headers_and_model_note():
     p = _prompt(lang="en", toolSummaries="- Read:Reads a text file")
-    assert "interactive intelligent assistant" in p
+    assert "KCode, an interactive intelligent assistant" in p
     for header in ["# Who You Are", "# Authority Hierarchy", "# Honesty",
                    "# Project Instructions", "# Tools", "# Memory"]:
         assert header in p

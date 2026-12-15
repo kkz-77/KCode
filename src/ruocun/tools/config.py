@@ -56,11 +56,11 @@ def makeConfigTool(user_root: Path, *, user_files: Sequence[Path] = (),
 
     return Tool(
         name="Config", capability="plan", shouldDefer=True, persistentEffect=True,
-        description="读取或设置 RuoCun 配置项。不传 value 时返回当前值;传 value 时写入。"
+        description="读取或设置 KCode 配置项。不传 value 时返回当前值;传 value 时写入。"
                     "支持 setting: 'permissions.defaultMode'(default/auto/bypassPermissions/plan)、"
                     "'theme'(light/dark)、'checkpoint.enabled'(影子 git 快照/回滚,默认关闭)。"
                     "读取项目设置优先于用户设置；写入用户 settings.json。",
-        descriptionEn="Read or set RuoCun configuration. Omit value to read; include value to write user settings. "
+        descriptionEn="Read or set KCode configuration. Omit value to read; include value to write user settings. "
                       "Supports permissions.defaultMode, theme and checkpoint.enabled, plus dotted paths. "
                       "Reads project settings before user settings.",
         schema=objectSchema({

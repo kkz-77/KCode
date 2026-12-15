@@ -60,7 +60,7 @@ def upgrade_session(session_dir: Path, runtime: RuntimeRecord, *, expected_sessi
             identity = _read_meta(con, "identity")
             if (not isinstance(identity, dict) or identity.get("product") != PRODUCT
                     or identity.get("format") != FORMAT or identity.get("storage_version") != 1):
-                raise VersionRejectError("仅支持显式升级若存 v1 会话；未来或已升级版本不会重写。")
+                raise VersionRejectError("仅支持显式升级 KCode v1 会话；未来或已升级版本不会重写。")
             session_id = identity.get("session_id")
             if (not isinstance(session_id, str) or not session_id
                     or expected_session_id is not None and session_id != expected_session_id

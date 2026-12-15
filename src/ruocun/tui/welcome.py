@@ -6,13 +6,13 @@ import math
 from collections.abc import Mapping
 from typing import TypedDict
 
-from ..i18n.i18n import t
-from .brand import DISPLAY_NAME, WELCOME_MOTTO
+from prompt_toolkit.utils import get_cwidth
+
+from ..i18n.i18n import getLang
+from .brand import DISPLAY_NAME
 from .capabilities import Capabilities
-from .mascot_frames import renderStaticMascot
 from .notifier import cleanNotificationText
 from .theme import paint
-from .width import displayWidth
 
 
 class WelcomeMascotLayout(TypedDict):
@@ -48,77 +48,94 @@ def getWelcomeLayout(columns: float, mascot: WelcomeMascotLayout | None = None, 
             "imageRows": rows, "sideBySide": beside}
 
 
-def _truncate(text: str, columns: int) -> str:
-    out, size = "", 0
-    for char in text:
-        size += displayWidth(char)
-        if size > columns:
+# Two pixels per terminal cell. Dots leave the user's terminal background intact.
+_KOALA = (
+    "............mm..........",
+    ".........gg.mm..........",
+    "....aaa...ggm....aaa....",
+    "..aaaaaassssssssaaaaaa..",
+    ".aapppassssssssssapppaa.",
+    ".apppassssssssssssapppa.",
+    ".apppassesseessessapppa.",
+    ".aappassesaeeesessappaa.",
+    "..aaasppsseeeessppsaaa..",
+    ".....assccceecccssa.....",
+    "......acccccccccca......",
+    "....dddcccddddcccddd....",
+    "....dttttmtttttttttd....",
+    "....dtttttmttttttttd....",
+    "....dttttmttmmmmtttd....",
+    "...dddddddddddddddddd...",
+)
+_PIXELS = dict(a="8293ab", s="afc0d4", c="f7e9d8", p="efa798", e="293045",
+               d="71839b", t="263445", m="a2e5c0", g="65af8b")
+_ANSI16 = dict(a=90, s=37, c=97, p=91, e=30, d=90, t=30, m=92, g=32)
+
+
+def _pixel_style(key: str, tier: str, *, background: bool = False) -> str:
+    if tier == "ansi16":
+        return str(_ANSI16[key] + (10 if background else 0))
+    r, g, b = bytes.fromhex(_PIXELS[key])
+    return f"{48 if background else 38};2;{r};{g};{b}"
+
+
+def _koala_row(top: str, bottom: str, tier: str) -> str:
+    if tier == "none":
+        return "".join(" ▄▀█"[2 * (a not in ".et") + (b not in ".et")] for a, b in zip(top, bottom, strict=True))
+    row = []
+    for a, b in zip(top, bottom, strict=True):
+        if a == b == ".":
+            row.append(" ")
+            continue
+        style = _pixel_style(b if a == "." else a, tier)
+        if a != "." and b != "." and a != b:
+            style += ";" + _pixel_style(b, tier, background=True)
+        glyph = "█" if a == b else "▄" if a == "." else "▀"
+        row.append(f"\x1b[{style}m{glyph}\x1b[0m")
+    return "".join(row)
+
+
+def _fit(text: str, width: int, *, tail: bool = False) -> str:
+    if get_cwidth(text) <= width:
+        return text
+    part = ""
+    remaining = width - 1
+    for char in reversed(text) if tail else text:
+        remaining -= get_cwidth(char)
+        if remaining < 0:
             break
-        out += char
-    return out
+        part += char
+    return "…" + part[::-1] if tail else part + "…"
 
 
 def Welcome(info: Mapping[str, str], caps: Capabilities, bg: str = "dark", *,
-            skipFooter: bool = False,
-            mascot: WelcomeMascotLayout | None = None, terminalRows: int | None = None) -> str:
-    box = getWelcomeLayout(caps.columns, mascot if bg == "dark" else None, terminalRows=terminalRows)
-    width = box["cardWidth"]
-    native_beside = box["sideBySide"]
-    compact_beside = not native_beside and width >= 64
-    picture_columns = 0
-    picture: list[str] = []
-    if caps.isTTY and terminalRows is not None and terminalRows >= 22:
-        if native_beside and mascot is not None:
-            # 静态图只占用后续 Sixel 图像覆盖范围内的完整终端字符格。
-            picture_columns, picture = renderStaticMascot(box["imageColumns"] - 1, math.ceil(mascot["rows"]) - 1, caps.tier)
-        elif compact_beside:
-            picture_columns, picture = renderStaticMascot(width - 39, terminalRows - 9, caps.tier)
-        elif width >= 18:
-            picture_columns, picture = renderStaticMascot(width - 6, terminalRows - 19, caps.tier)
-    clean = {key: cleanNotificationText(value).replace("\n", " ").replace("\t", " ") for key, value in info.items()}
-    fields = [(DISPLAY_NAME, "jade"), (f"「{WELCOME_MOTTO}」", "jade")]
-    footer = [(t("welcome.model") + clean.get("model", "") + " · " + clean.get("thinking", "") + " · " + t("welcome.ctx"), "ink"),
-              (t("welcome.dir") + clean.get("cwd", ""), "dim")]
-    obs = clean.get("obs", "")
-    if obs:
-        footer.append((obs, "vermilion" if "降级" in obs else "dim"))
-    body: list[tuple[str, str]]
-    offset = 0
-    beside = native_beside or (compact_beside and bool(picture))
-    if beside:
-        body = [("", "dim")] * (box["imageRows"] if native_beside else max(13, len(picture)))
-        body[1], body[3] = fields
-        if not skipFooter:
-            for index, field in enumerate(footer):
-                body[6 + index] = field
-            if native_beside:
-                body[11] = (t("welcome.quickstart") + " · " + t("welcome.hint"), "dim")
-            else:
-                body[10], body[11] = (t("welcome.quickstart"), "dim"), (t("welcome.hint"), "dim")
-        offset = box["imageColumns"] + 5 if native_beside else picture_columns + 3
-    else:
-        body = fields
-        if not skipFooter:
-            body = [*body, ("", "dim"), *footer, ("", "dim"), (t("welcome.quickstart"), "dim"), (t("welcome.hint"), "dim")]
-    if width < 6:
-        return "\n".join(_truncate(text, width) for text, _ in body if text)
-    indent = " " * box["cardLeft"]
-    inner = width - 6
-    def edge(text: str) -> str:
-        return indent + paint(text, "jade", caps, bg)
-    def row(text: str = "", sem: str = "dim", lead: str = "", lead_width: int = 0) -> str:
-        raw = _truncate(text, inner - lead_width)
-        return (edge("│  ") + lead + paint(raw, sem, caps, bg) + " " * (inner - lead_width - displayWidth(raw))
-                + edge("  │").removeprefix(indent))
-    rows = [edge("╭" + "─" * (width - 2) + "╮"), row()]
-    if beside:
-        for index, (text, sem) in enumerate(body):
-            lead = picture[index] + " " * (offset - picture_columns) if index < len(picture) else " " * offset
-            rows.append(row(text, sem, lead, offset))
-    else:
-        if picture:
-            margin = (inner - picture_columns) // 2
-            rows.extend(row(lead=" " * margin + line, lead_width=margin + picture_columns) for line in picture)
-        rows.extend(row(text, sem) for text, sem in body)
-    rows.extend([row(), edge("╰" + "─" * (width - 2) + "╯")])
-    return "\n".join(rows)
+            terminalRows: int | None = None) -> str:
+    width = max(1, caps.columns - 1)
+    model, cwd = (" ".join(cleanNotificationText(info[key]).split()) for key in ("model", "cwd"))
+
+    def color(text: str, role: str) -> str:
+        return paint(text, role, caps, bg)
+
+    if width < 62 or (terminalRows is not None and terminalRows < 17):
+        title = color(_fit(f"{DISPLAY_NAME}  ·  {model}", width), "ink")
+        if terminalRows is not None and terminalRows < 10:
+            return title
+        return title + "\n" + color(_fit(cwd, width, tail=True), "dim")
+
+    zh = getLang() == "zh"
+    labels = ("技能", "工具", "召回记忆") if zh else ("Skills", "Tools", "Recalled")
+    metrics = [f"{int(info[key])} {label}" for label, key in
+               zip(labels, ("skills", "tools", "memory"), strict=True) if key != "memory" or int(info[key])]
+    room = width - 30
+    title = color(DISPLAY_NAME, "ink")
+    if caps.tier != "none":
+        title = f"\x1b[1m{title}\x1b[22m"
+    hint = "/help  查看命令     @  引用文件" if zh else "/help  Commands     @  Files"
+    fields = [
+        "", title + color("   /   " + _fit(model, room - 12), "dim"),
+        "", color(_fit(cwd, room, tail=True), "ink"),
+        color(_fit("  ·  ".join(metrics), room), "dim"),
+        "", color(_fit(hint, room), "jade"), "",
+    ]
+    return "\n".join("  " + _koala_row(_KOALA[i * 2], _KOALA[i * 2 + 1], caps.tier) + "    " + field
+                     for i, field in enumerate(fields))

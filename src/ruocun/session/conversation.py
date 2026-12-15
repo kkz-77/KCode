@@ -57,7 +57,7 @@ class Conversation:
         self.was_running_at_open = False
         self.historical_usage = False
         self._accepted_inputs: tuple[AcceptedInput, ...] = ()
-        self._title = "RuoCun"
+        self._title = "KCode"
         self._task_title: str | None = None
         self.reflection_state: dict[str, Any] | None = None
         self.foreground_state = "idle"

@@ -164,6 +164,7 @@ from ..tools.tools_for_mode import apiToolsForMode
 from ..tools.types import ToolContext
 from ..tui.app.app import runAccountPicker, runModelPicker
 from ..tui.app.types import AccountActions
+from ..tui.brand import DISPLAY_NAME
 from ..tui.foreground_registry import convertAll
 from ..tui.image_paste import prepareImageInput
 from ..tui.render import TurnDisplay
@@ -314,7 +315,7 @@ def _registry(*, web: bool = True) -> ToolRegistry:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="ruocun", add_help=False)
+    parser = argparse.ArgumentParser(prog="kcode", add_help=False)
     parser.set_defaults(trust_workspace=False)
     parser.add_argument("--config", type=Path, help="账户配置JSON文件")
     parser.add_argument("--cwd", type=Path, default=Path.cwd())
@@ -553,12 +554,6 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
         if on_session_pause is not None:
             await on_session_pause()
 
-    def welcome(model_id: str) -> dict[str, str]:
-        observation = obsStatus()
-        status = "观测已开启" if observation["on"] else "观测已降级关闭" if observation["requested"] else ""
-        return {"model": model_id, "thinking": compat.reasoning_effort(env), "cwd": str(cwd),
-                "obs": status}
-
     if resolved_account is None:
         if managed_deck:
             raise CliError("Deck 托管启动需要先配置可用账户。")
@@ -599,7 +594,7 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
         broker.set_language(getLang())
         broker.configure_terminal(env, owned_viewport=owned_viewport)
         await broker.start()
-        setup = await runOnboarding(broker, welcome=welcome(DEFAULTS["deepseek"]["model"]), detectedLang=getLang(),
+        setup = await runOnboarding(broker, detectedLang=getLang(),
                                     validate=validateCredential, persist=persist_onboarding,
                                     writeLang=write_onboarding_language, trustCurrent=trust_onboarding_workspace,
                                     workspaceRoot=str(cwd))
@@ -1597,7 +1592,6 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
                 broker.set_language(getLang())
                 broker.configure_terminal(env, owned_viewport=owned_viewport)
                 await broker.start()
-                await broker.show_welcome(welcome(session.model))
             broker.on_escape = escape
         approval_prompt = (currentTerminalApproval(render_value, lambda: closing or (agentApprovalSignal.get() or ctx.signal).is_set())
                            if terminal_approval else modal_approval if broker is not None or managed_deck else None)
@@ -1822,8 +1816,6 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
             startup.push_async_callback(close_startup_map)
         observer = asyncio.create_task(shell_manager.observe_background(background, observer_stop))
         conversation.policy_version, conversation.approval_ref = "permissions-v1", "gate-approved"
-        if onboarding_trust is not None:
-            output(t("onboard.done"))
         project_agent_hooks = not args.no_hooks and any(
             definition.source == "projectSettings" and definition.hooks for definition in agent_definitions.values())
         project_present = trust.hasProjectConfig(cwd) or project_agent_hooks
@@ -1836,7 +1828,7 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
                 await trust.addTrusted(cwd, userRoot=user_root)
                 trusted = True
             else:
-                output("项目尚未信任：项目 settings/hook 配置未加载。可用 ruocun trust 明确信任后重启。")
+                output("项目尚未信任：项目 settings/hook 配置未加载。可用 kcode trust 明确信任后重启。")
         project_config_trusted = trusted if onboarding_trust is None else onboarding_trust
 
         def agent_hooks(definition: AgentDefinition) -> HookRuntime | None:
@@ -2742,7 +2734,19 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
                     output(evidence_line)
             return 130 if cancelled.is_set() else 74
         await scheduler.recover(conversation.foreground_state, resume_turn=bool(recovered_batches))
-        output(f"RuoCun · {session.model}\n会话：{selected}\n目录：{cwd}")
+        observation = obsStatus()
+        if observation["requested"]:
+            output("观测已开启" if observation["on"] else "观测已降级关闭")
+        if broker is not None:
+            offered = api_tools()
+            skill_count = (sum(skill.get("modelInvokable") is not False for skill in skills)
+                           if any(tool["function"]["name"] == "Skill" for tool in offered) else 0)
+            await broker.show_welcome({
+                "model": conversation.redact(session.model), "cwd": conversation.redact(str(cwd)),
+                "memory": str(recall_counts["injected"]), "skills": str(skill_count), "tools": str(len(offered)),
+            })
+        else:
+            output(f"<K/>  {DISPLAY_NAME} · {session.model}\n会话：{selected}\n目录：{cwd}")
         if controlled_learning:
             output("受控自动积累已开启：有本轮依据才提炼，最多6次分析/本次启动，每次最多2条项目经验。")
         if args.resume and accounting.summary(None).get("legacyPartial"):
@@ -2847,10 +2851,10 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
 
                 from ..tui.wakelock import getWakeLockCapability
 
-                command_path = shutil.which("ruocun")
-                output("ruocun doctor:\n"
+                command_path = shutil.which("kcode")
+                output("KCode /doctor:\n"
                        f"  ✓ API key 已配置（来源 {account['source']}）\n"
-                       + (f"  ✓ ruocun 在 PATH: {command_path}\n" if command_path else "  · PATH未见ruocun；可用python -m ruocun\n")
+                       + (f"  ✓ kcode 在 PATH: {command_path}\n" if command_path else "  · PATH 中未找到 kcode，请激活安装 KCode 的虚拟环境\n")
                        + f"  · 工作区 {cwd} · 模型 {session.model} · {registry.countMcpTools()} 个MCP工具\n"
                        + f"  · SQLite {runtime.version}\n"
                        + f"  · 受管 Shell 系统沙箱：{'开启' if args.sandbox else '关闭'}\n"
@@ -3288,7 +3292,7 @@ async def _run_session(args: argparse.Namespace, startup: AsyncExitStack, broker
                 return True, 0
             if projected_input(text) is not None:
                 return False, 0
-            output("未知命令；用 ruocun --help 查看当前支持的命令。")
+            output("未知命令；用 kcode --help 查看当前支持的命令。")
             return True, 2
 
         first = " ".join(args.prompt)
@@ -3458,12 +3462,12 @@ def run_cli(arguments: Sequence[str]) -> int:
     except KeyboardInterrupt:
         return 130
     except HookOutcomeUnknown as exc:
-        print(f"RuoCun：{exc}", file=sys.stderr)
+        print(f"KCode：{exc}", file=sys.stderr)
         return 74
     except Exception as exc:
         # 用户提示仅采用本模块的安全信息，避免供应商异常或配置参数泄漏凭据。
         if isinstance(exc, CliError):
-            print(f"RuoCun：{exc}", file=sys.stderr)
+            print(f"KCode：{exc}", file=sys.stderr)
         else:
-            print(f"RuoCun：运行失败（{type(exc).__name__}），已停止，未确认操作不会自动重放。", file=sys.stderr)
+            print(f"KCode：运行失败（{type(exc).__name__}），已停止，未确认操作不会自动重放。", file=sys.stderr)
         return 71

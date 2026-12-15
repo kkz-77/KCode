@@ -271,14 +271,14 @@ class WindowsCredentialStore:
 
     def set(self, service: str, account: str, secret: str) -> SecretStoreResult:
         if service != cred.NEW_KEYCHAIN_SERVICE:
-            raise ValueError("仅可写入若存凭据服务")
+            raise ValueError("仅可写入 KCode 凭据服务")
         target = targetName(service, account)
         return _as_store_result(self._call(
             lambda: self._backend.write(target, secret.encode("utf-8"))))
 
     def delete(self, service: str, account: str) -> None:
         if service != cred.NEW_KEYCHAIN_SERVICE:
-            raise ValueError("仅可删除若存凭据服务中的条目")
+            raise ValueError("仅可删除 KCode 凭据服务中的条目")
         target = targetName(service, account)
         result = self._call(lambda: self._backend.delete(target))
         if result.status in ("timeout-unconfirmed", "error-unconfirmed", "error"):

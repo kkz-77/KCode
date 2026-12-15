@@ -162,7 +162,7 @@ def _client_options(root: Path, source: Mapping[str, str]) -> dict[str, str]:
 def _download(root: Path, destination: Path, locked: str, pins: dict[str, set[str]],
               source: Mapping[str, str], signal: threading.Event) -> dict[Path, str]:
     if Path(sys.executable).resolve().is_relative_to(root):
-        raise ToolRejected("请使用安装在项目外的若存客户端恢复依赖。")
+        raise ToolRejected("请使用安装在项目外的 KCode 客户端恢复依赖。")
     options = _client_options(root, source)
     env = {key: value for key, value in os.environ.items() if key.casefold() in {"systemroot", "windir", "comspec"}}
     directory = str(destination)

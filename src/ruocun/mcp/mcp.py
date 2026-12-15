@@ -290,7 +290,7 @@ class _Connection:
                     streams[1], read_timeout_seconds=_REQUEST_TIMEOUT,
                     elicitation_callback=self._elicit,
                     message_handler=self._message,
-                    client_info=types.Implementation(name="ruocun", version=__version__),
+                    client_info=types.Implementation(name="KCode", version=__version__),
                 ))
                 initialized = await session.initialize()
                 self.capabilities = initialized.capabilities.model_dump(mode="json", exclude_none=True)

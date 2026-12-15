@@ -31,4 +31,4 @@ def test_product_distribution_needs_no_development_runtime_dependencies():
     assert any(name.endswith("/licenses/NOTICE.md") for name in names)
     assert any(name.endswith("/licenses/THIRD-PARTY-LICENSES.txt") for name in names)
     help_text = resources.files("ruocun").joinpath("resources/help.zh-CN.txt").read_text("utf-8")
-    assert "用法：ruocun [选项] [提示词]" in help_text
+    assert "用法：kcode [选项] [提示词]" in help_text

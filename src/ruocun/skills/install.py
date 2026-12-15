@@ -64,7 +64,7 @@ class InstallResult:
             names = "、".join(f"'{name}'" for name in shadowed)
             rows.append(f"提示:{names} 覆盖了内置同名技能。可在 /skills 管理开关。")
         if self.installed:
-            availability = "工具结果保存后刷新本会话技能目录" if refreshing else "重启 RuoCun 生效"
+            availability = "工具结果保存后刷新本会话技能目录" if refreshing else "重启 KCode 生效"
             rows.append(f"({availability};启动只列 name+description,模型按需用 Skill 加载正文。"
                         "外来技能首次加载时自动按用途转换工具名并缓存。)")
         return "\n".join(rows)

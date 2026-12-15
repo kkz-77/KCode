@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ruocun"
 dynamic = ["version"]
-description = "若存 Code（RuoCun）— Python 终端编码助手"
+description = "KCode（基于 RuoCun）— Python 终端编码助手"
 readme = "README.md"
 requires-python = "==3.11.*"
 license = "MIT"
@@ -17,6 +17,7 @@ semantic = ["onnxruntime>=1.18,<2", "tokenizers>=0.19,<1"]
 observation = ["opentelemetry-api==1.45.2", "opentelemetry-sdk==1.45.2", "opentelemetry-exporter-otlp-proto-http==1.45.2", "opentelemetry-exporter-http-transport==0.66b2", "opentelemetry-exporter-otlp-common==0.66b2"]
 
 [project.scripts]
+kcode = "ruocun.cli:main"
 ruocun = "ruocun.cli:main"
 
 [tool.hatch.version]

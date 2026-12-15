@@ -25,7 +25,7 @@ _AGENT = (
 
 
 def convertSystemPrompt(catalog: str) -> str:
-    return f"""把用户提供的技能正文转换为若存可直接使用的版本。保留原来的任务、步骤、例子和语气，只改必须适配的调用。
+    return f"""把用户提供的技能正文转换为 KCode 可直接使用的版本。保留原来的任务、步骤、例子和语气，只改必须适配的调用。
 
 当前工具目录：
 {catalog}
@@ -38,7 +38,7 @@ haiku、sonnet、opus、mini、flash 等档位只在原平台有意义。{_AGENT
 
 _GENERIC_NOTE = (
     "## 本平台适配\n"
-    "这份正文来自另一种运行环境。将读写、搜索和命令操作映射到若存当前提供的工具，"
+    "这份正文来自另一种运行环境。将读写、搜索和命令操作映射到 KCode 当前提供的工具，"
     "技能引用使用裸名（例如 superpowers:example 写成 example）。"
     "外部模型档位不提供可直接使用的模型 ID。"
     + _AGENT + "\n\n"

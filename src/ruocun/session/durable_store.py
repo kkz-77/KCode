@@ -654,7 +654,7 @@ class DurableStore:
         try:
             if original == LEGACY_SESSION_USER_VERSION:
                 raise VersionRejectError(
-                    "检测到不兼容的旧版会话；若存已保留原数据。"
+                    "检测到不兼容的旧版会话；KCode 已保留原数据。"
                 )
             if original not in (0, USER_VERSION):
                 raise VersionRejectError(
